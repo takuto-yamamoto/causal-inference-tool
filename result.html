@@ -1,0 +1,153 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1>因果推論グラフ: [不明なイベント] の影響</h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1>因果推論グラフ: [不明なイベント] の影響</h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 750px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": {"background": "#f7b731", "border": "#e67e22"}, "font": {"bold": true, "color": "#1a1a2e"}, "id": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "shape": "ellipse", "size": 35, "title": "\u5916\u90e8\u30a4\u30d9\u30f3\u30c8: \u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "\u6708", "label": "\u6708", "shape": "dot", "title": "\u6708\nr=+0.869  p=0.0002"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "\u5f93\u696d\u54e1\u6570", "label": "\u5f93\u696d\u54e1\u6570", "shape": "dot", "title": "\u5f93\u696d\u54e1\u6570\nr=+0.837  p=0.0007"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "\u5e83\u544a\u8cbb_\u4e07\u5186", "label": "\u5e83\u544a\u8cbb_\u4e07\u5186", "shape": "dot", "title": "\u5e83\u544a\u8cbb_\u4e07\u5186\nr=+0.716  p=0.0088"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "\u65b0\u898f\u554f\u3044\u5408\u308f\u305b\u6570", "label": "\u65b0\u898f\u554f\u3044\u5408\u308f\u305b\u6570", "shape": "dot", "title": "\u65b0\u898f\u554f\u3044\u5408\u308f\u305b\u6570\nr=+0.708  p=0.0099"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "Web\u30b5\u30a4\u30c8\u8a2a\u554f\u8005\u6570", "label": "Web\u30b5\u30a4\u30c8\u8a2a\u554f\u8005\u6570", "shape": "dot", "title": "Web\u30b5\u30a4\u30c8\u8a2a\u554f\u8005\u6570\nr=+0.700  p=0.0112"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "\u6210\u7d04\u4ef6\u6570", "label": "\u6210\u7d04\u4ef6\u6570", "shape": "dot", "title": "\u6210\u7d04\u4ef6\u6570\nr=+0.700  p=0.0112"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "SNS\u6295\u7a3f\u6570", "label": "SNS\u6295\u7a3f\u6570", "shape": "dot", "title": "SNS\u6295\u7a3f\u6570\nr=+0.693  p=0.0126"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "\u9867\u5ba2\u6e80\u8db3\u5ea6\u30b9\u30b3\u30a2", "label": "\u9867\u5ba2\u6e80\u8db3\u5ea6\u30b9\u30b3\u30a2", "shape": "dot", "title": "\u9867\u5ba2\u6e80\u8db3\u5ea6\u30b9\u30b3\u30a2\nr=+0.655  p=0.0207"}, {"color": {"background": "#1a1a2e", "border": "#4a90d9"}, "font": {"color": "#ffffff"}, "id": "\u5e73\u5747\u6b8b\u696d\u6642\u9593_h", "label": "\u5e73\u5747\u6b8b\u696d\u6642\u9593_h", "shape": "dot", "title": "\u5e73\u5747\u6b8b\u696d\u6642\u9593_h\nr=+0.654  p=0.0212"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.869", "title": "\u76f8\u95a2\u4fc2\u6570: +0.869\np\u5024: 0.0002\n\u6b63\u306e\u76f8\u95a2", "to": "\u6708", "width": 4.976192757013926}, {"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.837", "title": "\u76f8\u95a2\u4fc2\u6570: +0.837\np\u5024: 0.0007\n\u6b63\u306e\u76f8\u95a2", "to": "\u5f93\u696d\u54e1\u6570", "width": 4.8482228161354595}, {"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.716", "title": "\u76f8\u95a2\u4fc2\u6570: +0.716\np\u5024: 0.0088\n\u6b63\u306e\u76f8\u95a2", "to": "\u5e83\u544a\u8cbb_\u4e07\u5186", "width": 4.364435351926711}, {"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.708", "title": "\u76f8\u95a2\u4fc2\u6570: +0.708\np\u5024: 0.0099\n\u6b63\u306e\u76f8\u95a2", "to": "\u65b0\u898f\u554f\u3044\u5408\u308f\u305b\u6570", "width": 4.333002636701469}, {"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.700", "title": "\u76f8\u95a2\u4fc2\u6570: +0.700\np\u5024: 0.0112\n\u6b63\u306e\u76f8\u95a2", "to": "Web\u30b5\u30a4\u30c8\u8a2a\u554f\u8005\u6570", "width": 4.3018730689539435}, {"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.700", "title": "\u76f8\u95a2\u4fc2\u6570: +0.700\np\u5024: 0.0112\n\u6b63\u306e\u76f8\u95a2", "to": "\u6210\u7d04\u4ef6\u6570", "width": 4.3003528878419}, {"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.693", "title": "\u76f8\u95a2\u4fc2\u6570: +0.693\np\u5024: 0.0126\n\u6b63\u306e\u76f8\u95a2", "to": "SNS\u6295\u7a3f\u6570", "width": 4.27005383936829}, {"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.655", "title": "\u76f8\u95a2\u4fc2\u6570: +0.655\np\u5024: 0.0207\n\u6b63\u306e\u76f8\u95a2", "to": "\u9867\u5ba2\u6e80\u8db3\u5ea6\u30b9\u30b3\u30a2", "width": 4.121542145660929}, {"arrows": "to", "color": "#4ecca3", "dashes": false, "from": "\u4e0d\u660e\u306a\u30a4\u30d9\u30f3\u30c8", "label": "r=+0.654", "title": "\u76f8\u95a2\u4fc2\u6570: +0.654\np\u5024: 0.0212\n\u6b63\u306e\u76f8\u95a2", "to": "\u5e73\u5747\u6b8b\u696d\u6642\u9593_h", "width": 4.114149532405861}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {"nodes": {"font": {"face": "MeiryoUI,YuGothic,sans-serif", "size": 14}, "shape": "box", "borderWidth": 2, "shadow": true}, "edges": {"arrows": {"to": {"enabled": true, "scaleFactor": 1.2}}, "smooth": {"type": "curvedCW", "roundness": 0.15}, "font": {"size": 11, "strokeWidth": 3, "strokeColor": "#1a1a2e"}}, "physics": {"solver": "forceAtlas2Based", "forceAtlas2Based": {"gravitationalConstant": -60, "springLength": 200}}};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    
+<style>
+  body { font-family: 'Meiryo UI', sans-serif; }
+  #legend {
+    position:fixed; top:12px; right:12px; z-index:9999;
+    background:#1a1a2e; border:1px solid #333; border-radius:8px;
+    padding:14px 18px; color:#eee; font-size:12px; min-width:200px;
+  }
+  #legend h3 { margin:0 0 10px; color:#f7b731; font-size:13px; }
+  .leg { display:flex; align-items:center; gap:8px; margin:5px 0; }
+  .sw  { width:28px; height:4px; border-radius:2px; }
+  #stats {
+    position:fixed; bottom:12px; right:12px; z-index:9999;
+    background:#1a1a2e; border:1px solid #333; border-radius:8px;
+    padding:10px 14px; color:#aaa; font-size:11px;
+  }
+</style>
+<div id="legend">
+  <h3>🔍 不明なイベント</h3>
+  <div class="leg"><div class="sw" style="background:#4ecca3"></div>正の相関（↑影響）</div>
+  <div class="leg"><div class="sw" style="background:#ff6b6b"></div>負の相関（↓影響）</div>
+  <div class="leg"><div class="sw" style="border-top:2px dashed #aaa"></div>非有意（p≥0.05）</div>
+  <div style="margin-top:8px; color:#aaa; font-size:11px">エッジ太さ = 相関の強さ</div>
+</div>
+<div id="stats">表示エッジ: <b>9</b>件（|r|≥0.4）</div>
+
+</body>
+</html>
